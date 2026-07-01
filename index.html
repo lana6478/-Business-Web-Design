@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWD — Business Web Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14213D;
+    --paper:#F7F5F0;
+    --cyan:#3AAFA9;
+    --amber:#E8A33D;
+    --grid:#C9D6E3;
+    --muted:#5B6B7F;
+    --white:#FFFFFF;
+    --radius:2px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  h1,h2,h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+
+  .mono{
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:0.02em;
+  }
+
+  a{color:inherit; text-decoration:none;}
+
+  img,svg{display:block; max-width:100%;}
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  :focus-visible{
+    outline:2px solid var(--cyan);
+    outline-offset:3px;
+  }
+
+  /* faint grid paper texture on the page */
+  body{
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: -1px -1px;
+    background-attachment: local;
+  }
+  @media (max-width: 700px){
+    body{background-size:28px 28px;}
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(247,245,240,0.9);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--grid);
+  }
+  nav.wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:76px;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:1.15rem;
+  }
+  .logo-mark{
+    width:30px;height:30px;
+    border:2px solid var(--ink);
+    position:relative;
+    flex-shrink:0;
+  }
+  .logo-mark::before{
+    content:"";
+    position:absolute;
+    top:6px;left:6px;right:6px;bottom:6px;
+    border:1px solid var(--cyan);
+  }
+  .logo span{color:var(--muted); font-weight:500; font-size:0.7rem; display:block; font-family:'IBM Plex Mono',monospace; letter-spacing:0.06em; margin-top:2px;}
+
+  .nav-links{
+    display:flex;
+    gap:36px;
+    font-size:0.92rem;
+    font-weight:500;
+  }
+  .nav-links a{
+    position:relative;
+    padding:4px 0;
+  }
+  .nav-links a::after{
+    content:"";
+    position:absolute;
+    left:0; bottom:-2px;
+    width:0; height:1.5px;
+    background:var(--amber);
+    transition:width 0.2s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+
+  .nav-cta{
+    background:var(--ink);
+    color:var(--paper);
+    padding:11px 22px;
+    font-size:0.88rem;
+    font-weight:500;
+    border:1px solid var(--ink);
+    transition:background 0.2s ease, color 0.2s ease;
+  }
+  .nav-cta:hover{background:transparent; color:var(--ink);}
+
+  .nav-toggle{display:none;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:88px 0 100px;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:56px;
+    align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    margin-bottom:22px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:1px;
+    background:var(--cyan);
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 4.2vw, 3.6rem);
+    line-height:1.06;
+    margin-bottom:24px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--cyan);
+  }
+  .hero p{
+    color:var(--muted);
+    font-size:1.08rem;
+    max-width:460px;
+    margin-bottom:34px;
+  }
+  .hero-ctas{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:36px;
+  }
+  .btn-primary{
+    background:var(--amber);
+    color:var(--ink);
+    padding:15px 28px;
+    font-weight:600;
+    font-size:0.95rem;
+    border:1px solid var(--amber);
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-primary:hover{
+    transform:translate(-2px,-2px);
+    box-shadow:4px 4px 0 var(--ink);
+  }
+  .btn-secondary{
+    padding:15px 24px;
+    font-weight:500;
+    font-size:0.95rem;
+    border:1px solid var(--ink);
+    transition:background 0.2s ease, color 0.2s ease;
+  }
+  .btn-secondary:hover{background:var(--ink); color:var(--paper);}
+
+  .hero-meta{
+    display:flex;
+    gap:32px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    color:var(--muted);
+  }
+  .hero-meta strong{
+    display:block;
+    color:var(--ink);
+    font-size:1.3rem;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+  }
+
+  /* blueprint diagram */
+  .blueprint{
+    background:var(--ink);
+    border-radius:var(--radius);
+    padding:28px;
+    position:relative;
+  }
+  .blueprint-label{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--cyan);
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:14px;
+    opacity:0.85;
+  }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{
+    padding:96px 0;
+    border-bottom:1px solid var(--grid);
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    margin-bottom:52px;
+    flex-wrap:wrap;
+  }
+  .section-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    margin-bottom:10px;
+    display:block;
+  }
+  .section-head h2{
+    font-size:clamp(1.7rem, 2.6vw, 2.3rem);
+  }
+  .section-sub{
+    max-width:360px;
+    color:var(--muted);
+    font-size:0.98rem;
+  }
+
+  /* ---------- SERVICES (spec sheet) ---------- */
+  .spec-sheet{
+    border-top:1px solid var(--ink);
+  }
+  .spec-row{
+    display:grid;
+    grid-template-columns:120px 1fr 1fr;
+    gap:24px;
+    padding:26px 0;
+    border-bottom:1px solid var(--grid);
+    align-items:baseline;
+  }
+  .spec-row:hover{background:rgba(58,175,169,0.05);}
+  .spec-code{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--cyan);
+    font-size:0.85rem;
+  }
+  .spec-row h3{
+    font-size:1.15rem;
+    font-weight:600;
+  }
+  .spec-row p{
+    color:var(--muted);
+    font-size:0.94rem;
+  }
+
+  /* ---------- PROCESS ---------- */
+  .process-track{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0;
+  }
+  .process-track::before{
+    content:"";
+    position:absolute;
+    top:22px; left:0; right:0;
+    height:1px;
+    background:var(--grid);
+  }
+  .process-step{
+    padding-right:28px;
+    position:relative;
+  }
+  .process-num{
+    width:44px; height:44px;
+    border:1px solid var(--ink);
+    background:var(--paper);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.85rem;
+    margin-bottom:20px;
+    position:relative;
+    z-index:2;
+  }
+  .process-step:nth-child(1) .process-num{border-color:var(--cyan); color:var(--cyan);}
+  .process-step h3{
+    font-size:1.05rem;
+    margin-bottom:10px;
+  }
+  .process-step p{
+    color:var(--muted);
+    font-size:0.92rem;
+  }
+  .process-days{
+    display:inline-block;
+    margin-top:14px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    color:var(--amber);
+    border:1px solid var(--amber);
+    padding:3px 8px;
+  }
+
+  /* ---------- WORK ---------- */
+  .work-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:28px;
+  }
+  .work-card{
+    border:1px solid var(--grid);
+    background:var(--white);
+    overflow:hidden;
+    transition:box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .work-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 14px 30px -18px rgba(20,33,61,0.35);
+  }
+  .work-thumb{
+    height:170px;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-bottom:1px solid var(--grid);
+  }
+  .work-body{padding:22px;}
+  .work-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.7rem;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    display:block;
+    margin-bottom:8px;
+  }
+  .work-card h3{font-size:1.05rem; margin-bottom:6px;}
+  .work-card p{color:var(--muted); font-size:0.88rem;}
+
+  /* ---------- TESTIMONIAL ---------- */
+  .testimonial{
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:var(--radius);
+    padding:64px;
+    position:relative;
+  }
+  .testimonial p{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(1.3rem,2.4vw,1.7rem);
+    font-weight:500;
+    line-height:1.4;
+    max-width:820px;
+    margin-bottom:32px;
+  }
+  .testimonial-who{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.82rem;
+    color:var(--cyan);
+  }
+  .testimonial-who span{color:var(--grid);}
+
+  /* ---------- PRICING ---------- */
+  .pricing-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+  }
+  .plan{
+    border:1px solid var(--ink);
+    padding:36px 30px;
+    display:flex;
+    flex-direction:column;
+  }
+  .plan.featured{
+    background:var(--ink);
+    color:var(--paper);
+    position:relative;
+  }
+  .plan-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    margin-bottom:14px;
+  }
+  .plan h3{font-size:1.3rem; margin-bottom:6px;}
+  .plan .price{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:2.1rem;
+    font-weight:700;
+    margin:14px 0 20px;
+  }
+  .plan .price sub{
+    font-family:'Inter',sans-serif;
+    font-size:0.85rem;
+    font-weight:400;
+    color:var(--muted);
+  }
+  .plan.featured .price sub{color:var(--grid);}
+  .plan ul{
+    list-style:none;
+    margin-bottom:30px;
+    flex-grow:1;
+  }
+  .plan li{
+    font-size:0.9rem;
+    padding:10px 0;
+    border-top:1px solid var(--grid);
+    display:flex;
+    gap:10px;
+  }
+  .plan.featured li{border-top:1px solid rgba(247,245,240,0.15);}
+  .plan li::before{content:"—"; color:var(--cyan);}
+  .plan .btn-secondary, .plan .btn-primary{width:100%; text-align:center;}
+  .plan.featured .btn-secondary{border-color:var(--paper); color:var(--paper);}
+  .plan.featured .btn-secondary:hover{background:var(--paper); color:var(--ink);}
+
+  /* ---------- CTA ---------- */
+  .cta-section{
+    border-bottom:none;
+    text-align:center;
+    padding:110px 0;
+  }
+  .cta-section h2{
+    font-size:clamp(2rem,4vw,3rem);
+    max-width:680px;
+    margin:0 auto 30px;
+  }
+  .cta-section p{
+    color:var(--muted);
+    max-width:460px;
+    margin:0 auto 38px;
+  }
+  .cta-buttons{
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--ink);
+    color:var(--grid);
+    padding:60px 0 30px;
+  }
+  .footer-top{
+    display:grid;
+    grid-template-columns:1.4fr 1fr 1fr 1fr;
+    gap:36px;
+    padding-bottom:44px;
+    border-bottom:1px solid rgba(247,245,240,0.12);
+  }
+  .footer-top h4{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--paper);
+    margin-bottom:16px;
+  }
+  .footer-top ul{list-style:none;}
+  .footer-top li{margin-bottom:10px; font-size:0.88rem;}
+  .footer-top a:hover{color:var(--cyan);}
+  .footer-logo{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    color:var(--paper);
+    font-size:1.1rem;
+    margin-bottom:14px;
+  }
+  .footer-top p{font-size:0.85rem; max-width:280px; color:var(--grid);}
+  .footer-bottom{
+    display:flex;
+    justify-content:space-between;
+    padding-top:26px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.75rem;
+    color:var(--muted);
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;}
+    .work-grid{grid-template-columns:1fr 1fr;}
+    .pricing-grid{grid-template-columns:1fr;}
+    .process-track{grid-template-columns:1fr 1fr; row-gap:40px;}
+    .process-track::before{display:none;}
+    .footer-top{grid-template-columns:1fr 1fr;}
+    .testimonial{padding:44px 28px;}
+  }
+  @media (max-width:700px){
+    .nav-links{
+      position:fixed;
+      top:76px; left:0; right:0;
+      background:var(--paper);
+      flex-direction:column;
+      gap:0;
+      border-bottom:1px solid var(--grid);
+      transform:translateY(-130%);
+      transition:transform 0.25s ease;
+    }
+    .nav-links.open{transform:translateY(0);}
+    .nav-links a{padding:16px 32px; width:100%; border-bottom:1px solid var(--grid);}
+    .nav-cta{display:none;}
+    .nav-toggle{
+      display:flex;
+      flex-direction:column;
+      gap:5px;
+      background:none;
+      border:none;
+      cursor:pointer;
+      padding:8px;
+    }
+    .nav-toggle span{width:22px; height:2px; background:var(--ink);}
+    .spec-row{grid-template-columns:1fr; gap:8px;}
+    .work-grid{grid-template-columns:1fr;}
+    .hero-meta{flex-wrap:wrap; gap:20px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <a href="#top" class="logo">
+      <span class="logo-mark"></span>
+      <div>BWD<span>BUSINESS WEB DESIGN</span></div>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#services">Services</a>
+      <a href="#process">Process</a>
+      <a href="#work">Work</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a href="#contact" class="nav-cta">Start a project</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" style="border-bottom:1px solid var(--grid);">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Web design for working businesses</span>
+        <h1>We draft the blueprint.<br>Then we <em>build the site.</em></h1>
+        <p>BWD designs and builds websites for small and mid-sized businesses — plumbers to physiotherapists, bakeries to B2B firms. Every project starts as a plan you can read before it's a page you can click.</p>
+        <div class="hero-ctas">
+          <a href="#contact" class="btn-primary">Get a free site plan</a>
+          <a href="#work" class="btn-secondary">See our work</a>
+        </div>
+        <div class="hero-meta">
+          <div><strong>120+</strong>sites shipped</div>
+          <div><strong>14 days</strong>avg. build time</div>
+          <div><strong>4.9/5</strong>client rating</div>
+        </div>
+      </div>
+
+      <div class="blueprint">
+        <div class="blueprint-label">
+          <span>SITE-PLAN.SPEC — REV 03</span>
+          <span>1280 × 900</span>
+        </div>
+        <svg viewBox="0 0 520 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blueprint diagram of a website homepage layout with labeled sections">
+          <defs>
+            <pattern id="bpgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0 L0 0 0 20" fill="none" stroke="#2A3B63" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="520" height="420" fill="url(#bpgrid)"/>
+
+          <!-- outer dimension lines -->
+          <line x1="20" y1="10" x2="500" y2="10" stroke="#3AAFA9" stroke-width="1"/>
+          <line x1="20" y1="6" x2="20" y2="14" stroke="#3AAFA9" stroke-width="1"/>
+          <line x1="500" y1="6" x2="500" y2="14" stroke="#3AAFA9" stroke-width="1"/>
+          <text x="240" y="8" fill="#3AAFA9" font-family="IBM Plex Mono, monospace" font-size="9">1280px</text>
+
+          <!-- nav -->
+          <rect x="20" y="24" width="480" height="34" fill="none" stroke="#F7F5F0" stroke-width="1.2"/>
+          <circle cx="36" cy="41" r="4" fill="#E8A33D"/>
+          <line x1="360" y1="34" x2="480" y2="34" stroke="#5B6B7F" stroke-width="1"/>
+          <line x1="360" y1="48" x2="480" y2="48" stroke="#5B6B7F" stroke-width="1"/>
+          <text x="50" y="45" fill="#F7F5F0" font-family="IBM Plex Mono, monospace" font-size="9">NAV — 72px</text>
+
+          <!-- hero block -->
+          <rect x="20" y="66" width="480" height="120" fill="none" stroke="#F7F5F0" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <line x1="45" y1="100" x2="230" y2="100" stroke="#F7F5F0" stroke-width="2"/>
+          <line x1="45" y1="118" x2="200" y2="118" stroke="#F7F5F0" stroke-width="2"/>
+          <rect x="45" y="140" width="90" height="24" fill="none" stroke="#E8A33D" stroke-width="1.2"/>
+          <text x="60" y="156" fill="#E8A33D" font-family="IBM Plex Mono, monospace" font-size="9">CTA</text>
+          <rect x="300" y="86" width="170" height="80" fill="none" stroke="#3AAFA9" stroke-width="1"/>
+          <text x="330" y="20" fill="#F7F5F0" font-family="IBM Plex Mono, monospace" font-size="9" opacity="0.7">HERO</text>
+
+          <!-- three feature blocks -->
+          <rect x="20" y="200" width="148" height="90" fill="none" stroke="#5B6B7F" stroke-width="1"/>
+          <rect x="186" y="200" width="148" height="90" fill="none" stroke="#5B6B7F" stroke-width="1"/>
+          <rect x="352" y="200" width="148" height="90" fill="none" stroke="#5B6B7F" stroke-width="1"/>
+          <circle cx="94" cy="228" r="10" fill="none" stroke="#F7F5F0" stroke-width="1"/>
+          <circle cx="260" cy="228" r="10" fill="none" stroke="#F7F5F0" stroke-width="1"/>
+          <circle cx="426" cy="228" r="10" fill="none" stroke="#F7F5F0" stroke-width="1"/>
+          <line x1="45" y1="255" x2="140" y2="255" stroke="#5B6B7F" stroke-width="1"/>
+          <line x1="211" y1="255" x2="306" y2="255" stroke="#5B6B7F" stroke-width="1"/>
+          <line x1="377" y1="255" x2="472" y2="255" stroke="#5B6B7F" stroke-width="1"/>
+          <text x="200" y="192" fill="#F7F5F0" font-family="IBM Plex Mono, monospace" font-size="9" opacity="0.7">SERVICES × 3</text>
+
+          <!-- footer -->
+          <rect x="20" y="310" width="480" height="60" fill="none" stroke="#F7F5F0" stroke-width="1.2"/>
+          <line x1="45" y1="330" x2="140" y2="330" stroke="#5B6B7F" stroke-width="1"/>
+          <line x1="45" y1="345" x2="120" y2="345" stroke="#5B6B7F" stroke-width="1"/>
+          <line x1="380" y1="330" x2="475" y2="330" stroke="#5B6B7F" stroke-width="1"/>
+          <text x="230" y="325" fill="#F7F5F0" font-family="IBM Plex Mono, monospace" font-size="9" opacity="0.7">FOOTER</text>
+
+          <!-- vertical dimension -->
+          <line x1="510" y1="24" x2="510" y2="370" stroke="#3AAFA9" stroke-width="1"/>
+          <text x="513" y="200" fill="#3AAFA9" font-family="IBM Plex Mono, monospace" font-size="9" transform="rotate(90 513 200)">900px</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="section-tag">Services</span>
+          <h2>Everything on the spec sheet</h2>
+        </div>
+        <p class="section-sub">Fixed-scope packages, plain-English deliverables. No jargon in the contract, no surprises in the invoice.</p>
+      </div>
+
+      <div class="spec-sheet">
+        <div class="spec-row">
+          <span class="spec-code mono">01 / WEB</span>
+          <h3>New business websites</h3>
+          <p>Custom-designed, coded from scratch — home, services, about, contact, and everything between.</p>
+        </div>
+        <div class="spec-row">
+          <span class="spec-code mono">02 / SHOP</span>
+          <h3>Online stores</h3>
+          <p>Product catalogues, checkout, and inventory that sync — built to actually take an order at 2am.</p>
+        </div>
+        <div class="spec-row">
+          <span class="spec-code mono">03 / RE-FIT</span>
+          <h3>Redesigns &amp; rebuilds</h3>
+          <p>Give an outdated site new bones without losing your Google ranking or your regulars.</p>
+        </div>
+        <div class="spec-row">
+          <span class="spec-code mono">04 / CARE</span>
+          <h3>Hosting &amp; upkeep</h3>
+          <p>Monthly maintenance, backups, and small edits handled — so the site stays yours to run, not fix.</p>
+        </div>
+        <div class="spec-row">
+          <span class="spec-code mono">05 / SEO</span>
+          <h3>Local search setup</h3>
+          <p>Structured pages and listings so nearby customers find you before they find a competitor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="section-tag">Process</span>
+          <h2>Four stages, in order</h2>
+        </div>
+        <p class="section-sub">The same sequence for every client, because guesswork is how launch dates slip.</p>
+      </div>
+
+      <div class="process-track">
+        <div class="process-step">
+          <div class="process-num">01</div>
+          <h3>Discovery call</h3>
+          <p>We ask about your customers, your competitors, and what the site actually needs to do for you.</p>
+          <span class="process-days">DAY 1–2</span>
+        </div>
+        <div class="process-step">
+          <div class="process-num">02</div>
+          <h3>Design draft</h3>
+          <p>You get a clickable layout to react to — nothing gets built until you've signed off on the plan.</p>
+          <span class="process-days">DAY 3–6</span>
+        </div>
+        <div class="process-step">
+          <div class="process-num">03</div>
+          <h3>Build &amp; content</h3>
+          <p>We code the real site, load in your copy and photos, and test it on every screen size.</p>
+          <span class="process-days">DAY 7–11</span>
+        </div>
+        <div class="process-step">
+          <div class="process-num">04</div>
+          <h3>Launch</h3>
+          <p>We move it live, connect your domain, and walk you through updating it yourself.</p>
+          <span class="process-days">DAY 12–14</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="section-tag">Selected work</span>
+          <h2>Sites we've shipped</h2>
+        </div>
+        <p class="section-sub">A small sample — real businesses, real launches.</p>
+      </div>
+
+      <div class="work-grid">
+        <div class="work-card">
+          <div class="work-thumb" style="background:#EDEAE1;">
+            <svg width="120" height="90" viewBox="0 0 120 90"><rect x="4" y="4" width="112" height="18" fill="#14213D"/><rect x="4" y="28" width="70" height="10" fill="#3AAFA9"/><rect x="4" y="42" width="90" height="6" fill="#C9D6E3"/><rect x="4" y="52" width="80" height="6" fill="#C9D6E3"/><rect x="4" y="66" width="40" height="16" fill="#E8A33D"/></svg>
+          </div>
+          <div class="work-body">
+            <span class="work-tag mono">Hospitality</span>
+            <h3>Ridgeview Bakery</h3>
+            <p>Online ordering site, up 38% in weekday walk-ins after launch.</p>
+          </div>
+        </div>
+
+        <div class="work-card">
+          <div class="work-thumb" style="background:#E3EEF2;">
+            <svg width="120" height="90" viewBox="0 0 120 90"><rect x="4" y="4" width="112" height="16" fill="#14213D"/><circle cx="60" cy="46" r="18" fill="none" stroke="#3AAFA9" stroke-width="2"/><rect x="4" y="70" width="112" height="10" fill="#E8A33D"/></svg>
+          </div>
+          <div class="work-body">
+            <span class="work-tag mono">Healthcare</span>
+            <h3>Solace Physiotherapy</h3>
+            <p>Booking-first layout that cut phone-in scheduling calls in half.</p>
+          </div>
+        </div>
+
+        <div class="work-card">
+          <div class="work-thumb" style="background:#EFE7DE;">
+            <svg width="120" height="90" viewBox="0 0 120 90"><rect x="4" y="4" width="52" height="82" fill="#14213D"/><rect x="62" y="4" width="54" height="38" fill="#C9D6E3"/><rect x="62" y="46" width="54" height="40" fill="#3AAFA9"/></svg>
+          </div>
+          <div class="work-body">
+            <span class="work-tag mono">B2B / Trade</span>
+            <h3>Harlow Steel Supply</h3>
+            <p>A quote-request funnel built for buyers, not browsers.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIAL -->
+  <section>
+    <div class="wrap">
+      <div class="testimonial">
+        <p>"We'd had three failed attempts with freelancers before BWD. The difference was the plan — we knew exactly what we were getting before a single line of code was written."</p>
+        <div class="testimonial-who">
+          Dana Whitfield <span>— Owner, Ridgeview Bakery</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="section-tag">Pricing</span>
+          <h2>Three fixed packages</h2>
+        </div>
+        <p class="section-sub">Every plan includes the full four-stage process. No hourly billing, no change-order surprises.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="plan">
+          <span class="plan-tag">Starter</span>
+          <h3>Storefront</h3>
+          <div class="price">£1,400 <sub>one-time</sub></div>
+          <ul>
+            <li>Up to 5 pages</li>
+            <li>Mobile-responsive build</li>
+            <li>Contact &amp; booking form</li>
+            <li>1 round of revisions</li>
+            <li>2 weeks turnaround</li>
+          </ul>
+          <a href="#contact" class="btn-secondary">Choose Storefront</a>
+        </div>
+
+        <div class="plan featured">
+          <span class="plan-tag">Most chosen</span>
+          <h3>Full Build</h3>
+          <div class="price">£2,900 <sub>one-time</sub></div>
+          <ul>
+            <li>Up to 12 pages</li>
+            <li>Local SEO setup</li>
+            <li>Booking or ordering system</li>
+            <li>3 rounds of revisions</li>
+            <li>3 months of care included</li>
+          </ul>
+          <a href="#contact" class="btn-secondary">Choose Full Build</a>
+        </div>
+
+        <div class="plan">
+          <span class="plan-tag">Ongoing</span>
+          <h3>Care Plan</h3>
+          <div class="price">£85 <sub>/ month</sub></div>
+          <ul>
+            <li>Hosting &amp; backups</li>
+            <li>Security monitoring</li>
+            <li>2 content edits monthly</li>
+            <li>Priority support</li>
+            <li>Cancel anytime</li>
+          </ul>
+          <a href="#contact" class="btn-secondary">Add Care Plan</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="contact">
+    <div class="wrap">
+      <span class="section-tag">Get started</span>
+      <h2>Tell us about the business. We'll draft the plan.</h2>
+      <p>Free, no-obligation site plan delivered within two business days — no call required unless you want one.</p>
+      <div class="cta-buttons">
+        <a href="mailto:hello@bwd-studio.com" class="btn-primary">hello@bwd-studio.com</a>
+        <a href="tel:+441132345678" class="btn-secondary">+44 113 234 5678</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo">BWD</div>
+        <p>Business Web Design builds websites for small and mid-sized businesses — planned like a blueprint, delivered like a build.</p>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">New websites</a></li>
+          <li><a href="#services">Online stores</a></li>
+          <li><a href="#services">Redesigns</a></li>
+          <li><a href="#services">Hosting &amp; care</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="#work">Our work</a></li>
+          <li><a href="#process">Process</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:hello@bwd-studio.com">hello@bwd-studio.com</a></li>
+          <li><a href="tel:+441132345678">+44 113 234 5678</a></li>
+          <li>Leeds, UK</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 BWD — Business Web Design</span>
+      <span>SITE-PLAN.SPEC REV 03</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', isOpen);
+  });
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>
+
+</body>
+</html>
